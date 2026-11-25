@@ -1526,6 +1526,18 @@ void NDS::SetKeyMask(u32 mask)
     CheckKeyIRQ(1, oldkey, KeyInput);
 }
 
+void NDS::SetKeypadPollCallback(KeypadPollFunc callback, void* userdata)
+{
+    KeypadPollCallback = callback;
+    KeypadPollUserdata = userdata;
+}
+
+void NDS::RecordKeypadPoll(u32 address, u32 cpu)
+{
+    if (KeypadPollCallback)
+        KeypadPollCallback(KeypadPollUserdata, SysTimestamp, address, cpu);
+}
+
 bool NDS::IsLidClosed() const
 {
     if (KeyInput & (1<<23)) return true;
@@ -3121,6 +3133,9 @@ bool NDS::ARM7GetMemRegion(u32 addr, bool write, MemRegion* region)
 
 u8 NDS::ARM9IORead8(u32 addr)
 {
+    if (addr == 0x04000130 || addr == 0x04000131 ||
+        addr == 0x04000136 || addr == 0x04000137)
+        RecordKeypadPoll(addr, 0);
     switch (addr)
     {
     case 0x04000004: return GPU.DispStat[0] & 0xFF;
@@ -3212,6 +3227,9 @@ u8 NDS::ARM9IORead8(u32 addr)
 
 u16 NDS::ARM9IORead16(u32 addr)
 {
+    if (addr == 0x04000130 || addr == 0x04000131 ||
+        addr == 0x04000136 || addr == 0x04000137)
+        RecordKeypadPoll(addr, 0);
     switch (addr)
     {
     case 0x04000004: return GPU.DispStat[0];
@@ -3338,6 +3356,9 @@ u16 NDS::ARM9IORead16(u32 addr)
 
 u32 NDS::ARM9IORead32(u32 addr)
 {
+    if (addr == 0x04000130 || addr == 0x04000131 ||
+        addr == 0x04000136 || addr == 0x04000137)
+        RecordKeypadPoll(addr, 0);
     switch (addr)
     {
     case 0x04000004: return GPU.DispStat[0] | (GPU.VCount << 16);
@@ -3948,6 +3969,9 @@ void NDS::ARM9IOWrite32(u32 addr, u32 val)
 
 u8 NDS::ARM7IORead8(u32 addr)
 {
+    if (addr == 0x04000130 || addr == 0x04000131 ||
+        addr == 0x04000136 || addr == 0x04000137)
+        RecordKeypadPoll(addr, 1);
     switch (addr)
     {
     case 0x04000004: return GPU.DispStat[1] & 0xFF;
@@ -4000,6 +4024,9 @@ u8 NDS::ARM7IORead8(u32 addr)
 
 u16 NDS::ARM7IORead16(u32 addr)
 {
+    if (addr == 0x04000130 || addr == 0x04000131 ||
+        addr == 0x04000136 || addr == 0x04000137)
+        RecordKeypadPoll(addr, 1);
     switch (addr)
     {
     case 0x04000004: return GPU.DispStat[1];
@@ -4075,6 +4102,9 @@ u16 NDS::ARM7IORead16(u32 addr)
 
 u32 NDS::ARM7IORead32(u32 addr)
 {
+    if (addr == 0x04000130 || addr == 0x04000131 ||
+        addr == 0x04000136 || addr == 0x04000137)
+        RecordKeypadPoll(addr, 1);
     switch (addr)
     {
     case 0x04000004: return GPU.DispStat[1] | (GPU.VCount << 16);

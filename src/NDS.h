@@ -433,6 +433,7 @@ public: // TODO: Encapsulate the rest of these members
     RunResult RunUntilBefore(u64 target);
 
     u64 GetSysTimestamp() const noexcept { return SysTimestamp; }
+    u64 GetFrameStartTimestamp() const noexcept { return FrameStartTimestamp; }
     u64 GetFrameEndTimestamp() const noexcept;
     u64 GetNextEventTimestamp() const noexcept;
 
@@ -456,6 +457,9 @@ public: // TODO: Encapsulate the rest of these members
     void ReleaseScreen();
 
     void SetKeyMask(u32 mask);
+
+    using KeypadPollFunc = void (*)(void* userdata, u64 timestamp, u32 address, u32 cpu);
+    void SetKeypadPollCallback(KeypadPollFunc callback, void* userdata);
 
     bool IsLidClosed() const;
     void SetLidClosed(bool closed);
@@ -582,6 +586,9 @@ protected:
     u64 NextTarget();
     u64 NextTargetSleep();
     void CheckKeyIRQ(u32 cpu, u32 oldkey, u32 newkey);
+    void RecordKeypadPoll(u32 address, u32 cpu);
+    KeypadPollFunc KeypadPollCallback = nullptr;
+    void* KeypadPollUserdata = nullptr;
     void Reschedule(u64 target);
     void RunSystemSleep(u64 timestamp);
     void RunSystemSleepBefore(u64 target);
